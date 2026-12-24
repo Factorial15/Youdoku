@@ -855,18 +855,18 @@ html[data-color-mode="ambient-blue"] .game-timer {
 
     .game-panel {
         width: 100%;
-        padding: 10px 12px;
+        padding: 12px;
         border-radius: 14px;
     }
 
     .game-workspace {
         grid-template-columns: 1fr;
-        gap: 8px;
+        gap: 10px;
     }
 
     .game-header {
         align-items: center;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
     }
 
     .game-header .eyebrow {
@@ -874,14 +874,14 @@ html[data-color-mode="ambient-blue"] .game-timer {
     }
 
     .game-header h2 {
-        font-size: 1.25rem;
+        font-size: 1.45rem;
     }
 
     .game-difficulty,
     .game-timer {
         display: inline-block;
         margin-top: 3px;
-        font-size: 0.76rem;
+        font-size: 0.82rem;
     }
 
     .game-timer {
@@ -890,8 +890,9 @@ html[data-color-mode="ambient-blue"] .game-timer {
 
     .game-board {
         order: 1;
-        width: min(100%, calc(100svh - 300px));
+        width: 100%;
         max-width: none;
+        border-width: 2px;
     }
 
     #number-pad-left {
@@ -901,12 +902,13 @@ html[data-color-mode="ambient-blue"] .game-timer {
     .game-controls {
         order: 3;
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
     }
 
     #number-pad-left,
     .game-controls .number-pad {
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 6px;
+        gap: 8px;
     }
 
     .game-controls .number-pad {
@@ -915,15 +917,16 @@ html[data-color-mode="ambient-blue"] .game-timer {
 
     .number-pad button,
     .control-button {
-        min-height: 44px;
-        padding: 6px 4px;
-        font-size: 0.78rem;
+        min-height: 52px;
+        padding: 8px 4px;
+        border-radius: 12px;
+        font-size: 1rem;
     }
 
     .game-status {
         min-height: 18px;
-        margin: 6px 0 4px;
-        font-size: 0.78rem;
+        margin: 8px 0 4px;
+        font-size: 0.82rem;
     }
 }
 
@@ -1011,7 +1014,7 @@ html[data-color-mode="ambient-blue"] .game-timer {
     }
 
     .game-board {
-        width: min(100%, calc(100svh - 265px));
+        width: min(100%, calc(100svh - 340px));
     }
 
     .game-workspace {
@@ -1020,7 +1023,7 @@ html[data-color-mode="ambient-blue"] .game-timer {
 
     .number-pad button,
     .control-button {
-        min-height: 38px;
+        min-height: 44px;
     }
 
     .game-status {
