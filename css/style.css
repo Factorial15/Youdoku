@@ -834,7 +834,7 @@ html[data-color-mode="ambient-blue"] .game-timer {
     color: #55778a;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 700px) {
     .start-card,
     .difficulty-panel,
     .history-panel,
@@ -854,11 +854,76 @@ html[data-color-mode="ambient-blue"] .game-timer {
     }
 
     .game-panel {
-        padding: 20px 16px;
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 14px;
     }
 
     .game-workspace {
+        grid-template-columns: 1fr;
         gap: 8px;
+    }
+
+    .game-header {
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .game-header .eyebrow {
+        display: none;
+    }
+
+    .game-header h2 {
+        font-size: 1.25rem;
+    }
+
+    .game-difficulty,
+    .game-timer {
+        display: inline-block;
+        margin-top: 3px;
+        font-size: 0.76rem;
+    }
+
+    .game-timer {
+        margin-left: 10px;
+    }
+
+    .game-board {
+        order: 1;
+        width: min(100%, calc(100svh - 300px));
+        max-width: none;
+    }
+
+    #number-pad-left {
+        order: 2;
+    }
+
+    .game-controls {
+        order: 3;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #number-pad-left,
+    .game-controls .number-pad {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .game-controls .number-pad {
+        grid-column: 1 / -1;
+    }
+
+    .number-pad button,
+    .control-button {
+        min-height: 44px;
+        padding: 6px 4px;
+        font-size: 0.78rem;
+    }
+
+    .game-status {
+        min-height: 18px;
+        margin: 6px 0 4px;
+        font-size: 0.78rem;
     }
 }
 
@@ -933,6 +998,33 @@ html[data-color-mode="ambient-blue"] .game-timer {
 
     .setting-row {
         padding: 12px 0;
+    }
+}
+
+@media (max-width: 700px) and (max-height: 720px) {
+    .game-panel {
+        padding: 8px 10px;
+    }
+
+    .game-header {
+        margin-bottom: 5px;
+    }
+
+    .game-board {
+        width: min(100%, calc(100svh - 265px));
+    }
+
+    .game-workspace {
+        gap: 5px;
+    }
+
+    .number-pad button,
+    .control-button {
+        min-height: 38px;
+    }
+
+    .game-status {
+        margin: 4px 0 2px;
     }
 }
 
