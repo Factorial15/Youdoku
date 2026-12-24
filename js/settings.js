@@ -236,7 +236,7 @@ function applyBackgroundFit(fit) {
 function applyBackgroundOverlay(strength) {
     const selectedStrength = ["20", "40", "60", "80", "100"].includes(String(strength))
         ? String(strength)
-        : "80";
+        : "20";
     document.documentElement.dataset.backgroundOverlay = selectedStrength;
     document.documentElement.style.setProperty(
         "--background-overlay-opacity",
@@ -370,7 +370,7 @@ function loadSettings() {
     const background = localStorage.getItem("youdoku-background") || "none";
     const customBackground = localStorage.getItem("youdoku-background-custom") || "";
     const backgroundFit = localStorage.getItem("youdoku-background-fit") || "cover";
-    const backgroundOverlay = localStorage.getItem("youdoku-background-overlay") || "80";
+    const backgroundOverlay = localStorage.getItem("youdoku-background-overlay") || "20";
     languageSetting.value = language;
     textSizeSetting.value = textSize;
     setLanguage(language);

@@ -52,7 +52,7 @@ html[data-background="sea"] body,
 html[data-background="red-sea"] body,
 html[data-background="custom"] body {
     background-image:
-        linear-gradient(rgba(237, 242, 239, var(--background-overlay-opacity, .8)), rgba(237, 242, 239, var(--background-overlay-opacity, .8))),
+        linear-gradient(rgba(237, 242, 239, var(--background-overlay-opacity, .2)), rgba(237, 242, 239, var(--background-overlay-opacity, .2))),
         var(--background-image);
     background-position: center;
     background-repeat: no-repeat;
@@ -80,7 +80,7 @@ html[data-color-mode="dark"][data-background="sea"] body,
 html[data-color-mode="dark"][data-background="red-sea"] body,
 html[data-color-mode="dark"][data-background="custom"] body {
     background-image:
-        linear-gradient(rgba(16, 21, 18, var(--background-overlay-opacity, .8)), rgba(16, 21, 18, var(--background-overlay-opacity, .8))),
+        linear-gradient(rgba(16, 21, 18, var(--background-overlay-opacity, .2)), rgba(16, 21, 18, var(--background-overlay-opacity, .2))),
         var(--background-image);
 }
 
@@ -88,7 +88,7 @@ html[data-color-mode="ambient-blue"][data-background="sea"] body,
 html[data-color-mode="ambient-blue"][data-background="red-sea"] body,
 html[data-color-mode="ambient-blue"][data-background="custom"] body {
     background-image:
-        linear-gradient(rgba(232, 241, 246, var(--background-overlay-opacity, .8)), rgba(203, 220, 231, var(--background-overlay-opacity, .8))),
+        linear-gradient(rgba(232, 241, 246, var(--background-overlay-opacity, .2)), rgba(203, 220, 231, var(--background-overlay-opacity, .2))),
         var(--background-image);
 }
 
