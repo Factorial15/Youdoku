@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b8d7df"/>
+      <stop offset="1" stop-color="#e9f2f3"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f91a5"/>
+      <stop offset="1" stop-color="#1e4f61"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <path d="M0 430 C220 390 390 480 610 430 C820 380 1010 470 1220 420 C1390 380 1490 410 1600 390 V1000 H0Z" fill="url(#sea)"/>
+  <path d="M0 485 C240 450 420 530 650 485 C890 440 1060 520 1290 475 C1430 450 1520 465 1600 455" fill="none" stroke="#d9eff3" stroke-width="16" opacity=".72"/>
+  <path d="M0 630 C240 590 440 680 690 630 C930 580 1100 680 1360 620 C1470 595 1550 610 1600 595" fill="none" stroke="#9fd1dd" stroke-width="10" opacity=".45"/>
+  <circle cx="1260" cy="170" r="62" fill="#f7d98b" opacity=".72"/>
+</svg>

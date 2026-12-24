@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de" data-text-size="normal" data-color-mode="white" data-background-overlay="80">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="pageTitle">Youdoku</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main class="app-shell">
+        <section class="start-card" aria-labelledby="game-title">
+            <div class="brand-mark" aria-hidden="true">
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+            </div>
+
+            <div class="intro">
+                <p class="eyebrow" data-i18n="eyebrow">Klassisches Logikrätsel</p>
+                <h1 id="game-title">Youdoku</h1>
+                <p class="subtitle" data-i18n="subtitle">Entspanne dich, leere deinen Kopf und finde deinen Fokus.</p>
+            </div>
+
+            <div class="actions">
+                <button class="primary-button" id="new-game-button" type="button" aria-controls="difficulty-panel" aria-expanded="false">
+                    <span data-i18n="newGame">Neues Spiel</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+                <button class="secondary-button" id="continue-button" type="button" hidden>
+                    <span data-i18n="continue">Fortsetzen</span>
+                </button>
+                <button class="secondary-button" id="history-button" type="button">
+                    <span data-i18n="history">Spielverlauf</span>
+                </button>
+                <button class="secondary-button" id="settings-button" type="button">
+                    <span data-i18n="settings">Einstellungen</span>
+                </button>
+            </div>
+
+            <p class="status" id="game-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="history-panel" id="history-panel" aria-labelledby="history-title" hidden>
+            <div class="panel-header">
+                <div>
+                    <p class="eyebrow" data-i18n="historyEyebrow">Deine Spiele</p>
+                    <h2 id="history-title" data-i18n="history">Spielverlauf</h2>
+                </div>
+                <button class="icon-button" id="close-history-button" type="button" aria-label="Spielverlauf schließen" data-i18n-aria-label="closeHistory">×</button>
+            </div>
+            <div class="history-list" id="history-list"></div>
+            <p class="history-empty" id="history-empty" data-i18n="historyEmpty">Noch keine abgeschlossenen Spiele.</p>
+        </section>
+
+        <section class="difficulty-panel" id="difficulty-panel" aria-labelledby="difficulty-title" hidden>
+            <div class="panel-header">
+                <div>
+                    <p class="eyebrow" data-i18n="chooseChallenge">Wähle deine Herausforderung</p>
+                    <h2 id="difficulty-title" data-i18n="selectDifficulty">Schwierigkeit wählen</h2>
+                </div>
+                <button class="icon-button" id="close-difficulty-button" type="button" aria-label="Schwierigkeitsauswahl schließen" data-i18n-aria-label="closeDifficulty">×</button>
+            </div>
+
+            <div class="difficulty-list">
+                <button type="button" data-difficulty="easy">
+                    <span data-i18n="easy">Leicht</span>
+                    <small data-i18n="easyDescription">Entspannt und anfängerfreundlich</small>
+                </button>
+                <button type="button" data-difficulty="medium">
+                    <span data-i18n="medium">Mittel</span>
+                    <small data-i18n="mediumDescription">Eine ausgewogene Herausforderung</small>
+                </button>
+                <button type="button" data-difficulty="advanced">
+                    <span data-i18n="advanced">Fortgeschritten</span>
+                    <small data-i18n="advancedDescription">Für erfahrene Spieler</small>
+                </button>
+                <button type="button" data-difficulty="hard">
+                    <span data-i18n="hard">Schwer</span>
+                    <small data-i18n="hardDescription">Teste deine Logik und Geduld</small>
+                </button>
+                <button type="button" data-difficulty="hell">
+                    <span data-i18n="hell">Hölle</span>
+                    <small data-i18n="hellDescription">Die ultimative Sudoku-Herausforderung</small>
+                </button>
+            </div>
+        </section>
+
+        <section class="game-panel" id="game-panel" aria-labelledby="game-panel-title" hidden>
+            <div class="game-header">
+                <div>
+                    <p class="eyebrow" data-i18n="playing">Aktuelles Spiel</p>
+                    <h2 id="game-panel-title" data-i18n="gameTitle">Sudoku</h2>
+                    <p class="game-difficulty" id="game-difficulty"></p>
+                    <p class="game-timer" id="game-timer" aria-label="Spielzeit">00:00</p>
+                </div>
+                <button class="icon-button" id="back-to-menu-button" type="button" aria-label="Zurück zum Menü" data-i18n-aria-label="backToMenu">←</button>
+            </div>
+
+            <div class="game-workspace">
+                <div class="number-pad" id="number-pad-left" aria-label="Zahlen auswählen">
+                    <button type="button" data-number="1">1</button>
+                    <button type="button" data-number="2">2</button>
+                    <button type="button" data-number="3">3</button>
+                    <button type="button" data-number="4">4</button>
+                    <button type="button" data-number="5">5</button>
+                </div>
+
+                <div class="game-board" id="game-board" role="grid" aria-label="Sudoku-Spielbrett"></div>
+
+                <div class="game-controls">
+                    <div class="number-pad" id="number-pad-right" aria-label="Zahlen auswählen">
+                        <button type="button" data-number="6">6</button>
+                        <button type="button" data-number="7">7</button>
+                        <button type="button" data-number="8">8</button>
+                        <button type="button" data-number="9">9</button>
+                        <button type="button" data-number="0" data-i18n="erase">Löschen</button>
+                    </div>
+                    <button class="secondary-button control-button" id="hint-button" type="button" data-i18n="hint">Hinweis</button>
+                    <button class="secondary-button control-button" id="undo-button" type="button" data-i18n="undo" disabled>Zurück</button>
+                    <button class="secondary-button control-button" id="restart-button" type="button" data-i18n="restart">Neu starten</button>
+                </div>
+            </div>
+
+            <p class="game-status" id="game-play-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+            <form method="dialog">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow" data-i18n="makeItYours">Mach es zu deinem</p>
+                        <h2 id="settings-title" data-i18n="settings">Einstellungen</h2>
+                    </div>
+                    <button class="icon-button" value="close" aria-label="Einstellungen schließen" data-i18n-aria-label="closeSettings">×</button>
+                </div>
+
+                <label class="setting-row">
+                    <span>
+                        <strong data-i18n="soundEffects">Soundeffekte</strong>
+                        <small data-i18n="soundDescription">Leichte Rückmeldungen abspielen</small>
+                    </span>
+                    <input id="sound-setting" type="checkbox" name="sound">
+                </label>
+
+                <label class="setting-row">
+                    <span>
+                        <strong data-i18n="highlightMatches">Treffer hervorheben</strong>
+                        <small data-i18n="highlightDescription">Felder mit derselben Zahl markieren</small>
+                    </span>
+                    <input id="highlight-setting" type="checkbox" name="highlight" checked>
+                </label>
+
+                <label class="setting-row setting-select-row">
+                    <span>
+                        <strong data-i18n="language">Sprache</strong>
+                        <small data-i18n="languageDescription">Wähle deine Anzeige-Sprache</small>
+                    </span>
+                    <select id="language-setting" name="language">
+                        <option value="de" data-i18n="german">Deutsch</option>
+                        <option value="en" data-i18n="english">English</option>
+                    </select>
+                </label>
+
+                <label class="setting-row setting-select-row">
+                    <span>
+                        <strong data-i18n="textSize">Textgröße</strong>
+                        <small data-i18n="textSizeDescription">Passe die Lesbarkeit an</small>
+                    </span>
+                    <select id="text-size-setting" name="text-size">
+                        <option value="normal" data-i18n="textNormal">Normal</option>
+                        <option value="large" data-i18n="textLarge">Groß</option>
+                        <option value="extra-large" data-i18n="textExtraLarge">Sehr groß</option>
+                    </select>
+                </label>
+
+                <label class="setting-row setting-select-row">
+                    <span>
+                        <strong data-i18n="colorMode">Farbschema</strong>
+                        <small data-i18n="colorModeDescription">Wähle ein angenehmes Erscheinungsbild</small>
+                    </span>
+                    <select id="color-mode-setting" name="color-mode">
+                        <option value="white" data-i18n="white">Weiß</option>
+                        <option value="dark" data-i18n="dark">Dunkel</option>
+                        <option value="ambient-blue" data-i18n="ambientBlue">Ambient-Blau</option>
+                    </select>
+                </label>
+
+                <label class="setting-row setting-select-row">
+                    <span>
+                        <strong data-i18n="background">Hintergrund</strong>
+                        <small data-i18n="backgroundDescription">Wähle ein Bild für diesen Browser</small>
+                    </span>
+                    <select id="background-setting" name="background">
+                        <option value="none" data-i18n="backgroundNone">Kein Bild</option>
+                        <option value="sea" id="sea-background-option" data-i18n="backgroundSea">Meer</option>
+                        <option value="red-sea" id="red-sea-background-option" data-i18n="backgroundRedSea">Red Sea</option>
+                        <option value="custom" id="custom-background-option" data-i18n="backgroundCustom" hidden>Eigenes Bild</option>
+                    </select>
+                </label>
+
+                <label class="setting-row upload-row">
+                    <span>
+                        <strong data-i18n="uploadBackground">Bild aus Galerie</strong>
+                        <small data-i18n="uploadDescription">Wird nur auf diesem Gerät gespeichert</small>
+                    </span>
+                    <input id="background-upload" type="file" accept="image/*">
+                </label>
+                <p class="setting-status" id="background-status" role="status" aria-live="polite"></p>
+
+                <div class="background-delete-row">
+                    <span>
+                        <strong data-i18n="deletePictures">Bilder löschen</strong>
+                        <small data-i18n="deletePicturesDescription">Entfernt Bilder aus dieser Browser-Auswahl</small>
+                    </span>
+                    <div class="background-delete-actions">
+                        <button type="button" id="delete-sea-button" data-i18n="deleteSea">Meer löschen</button>
+                        <button type="button" id="delete-red-sea-button" data-i18n="deleteRedSea">Red Sea löschen</button>
+                        <button type="button" id="delete-custom-button" data-i18n="deleteCustom" hidden>Eigenes Bild löschen</button>
+                    </div>
+                </div>
+
+                <label class="setting-row setting-select-row">
+                    <span>
+                        <strong data-i18n="backgroundOverlay">Farbstärke</strong>
+                        <small data-i18n="backgroundOverlayDescription">Wie deutlich die Bildfarbe sichtbar ist</small>
+                    </span>
+                    <select id="background-overlay-setting" name="background-overlay">
+                        <option value="20">20%</option>
+                        <option value="40">40%</option>
+                        <option value="60">60%</option>
+                        <option value="80" selected>80%</option>
+                        <option value="100">100%</option>
+                    </select>
+                </label>
+
+                <label class="setting-row setting-select-row" id="background-fit-row" hidden>
+                    <span>
+                        <strong data-i18n="backgroundFit">Bild anpassen</strong>
+                        <small data-i18n="backgroundFitDescription">Wähle, wie das Bild auf den Bildschirm passt</small>
+                    </span>
+                    <select id="background-fit-setting" name="background-fit">
+                        <option value="cover" data-i18n="fitCover">Bildschirm füllen</option>
+                        <option value="contain" data-i18n="fitContain">Ganz anzeigen</option>
+                        <option value="stretch" data-i18n="fitStretch">Strecken</option>
+                    </select>
+                </label>
+
+                <button class="primary-button settings-close" value="close" data-i18n="done">Fertig</button>
+            </form>
+        </dialog>
+    </main>
+
+    <script src="js/settings.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

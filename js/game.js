@@ -1,0 +1,630 @@
+const newGameButton = document.querySelector("#new-game-button");
+const startCard = document.querySelector(".start-card");
+const difficultyPanel = document.querySelector("#difficulty-panel");
+const closeDifficultyButton = document.querySelector("#close-difficulty-button");
+const difficultyButtons = document.querySelectorAll("[data-difficulty]");
+const gameStatus = document.querySelector("#game-status");
+const continueButton = document.querySelector("#continue-button");
+const historyButton = document.querySelector("#history-button");
+const historyPanel = document.querySelector("#history-panel");
+const historyList = document.querySelector("#history-list");
+const historyEmpty = document.querySelector("#history-empty");
+const closeHistoryButton = document.querySelector("#close-history-button");
+const gamePanel = document.querySelector("#game-panel");
+const gameBoard = document.querySelector("#game-board");
+const gameDifficulty = document.querySelector("#game-difficulty");
+const gameTimer = document.querySelector("#game-timer");
+const gamePlayStatus = document.querySelector("#game-play-status");
+const numberPads = document.querySelectorAll(".number-pad");
+const backToMenuButton = document.querySelector("#back-to-menu-button");
+const hintButton = document.querySelector("#hint-button");
+const undoButton = document.querySelector("#undo-button");
+const restartButton = document.querySelector("#restart-button");
+let selectedDifficulty = null;
+let puzzle = [];
+let solution = [];
+let board = [];
+let fixedCells = new Set();
+let selectedCell = null;
+let actionHistory = [];
+let elapsedSeconds = 0;
+let timerStartedAt = 0;
+let timerInterval = null;
+let mistakes = 0;
+let gameFinished = false;
+
+const SAVED_GAME_KEY = "youdoku-saved-game";
+const HISTORY_KEY = "youdoku-history";
+
+const difficulties = {
+    easy: 40,
+    medium: 35,
+    advanced: 31,
+    hard: 27,
+    hell: 24
+};
+
+function shuffled(values) {
+    const result = [...values];
+    for (let index = result.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+    }
+    return result;
+}
+
+function findEmptyCell(targetBoard) {
+    for (let row = 0; row < 9; row += 1) {
+        for (let col = 0; col < 9; col += 1) {
+            if (targetBoard[row][col] === 0) {
+                return [row, col];
+            }
+        }
+    }
+    return null;
+}
+
+function isValidMove(targetBoard, row, col, number) {
+    for (let index = 0; index < 9; index += 1) {
+        if (index !== col && targetBoard[row][index] === number) {
+            return false;
+        }
+        if (index !== row && targetBoard[index][col] === number) {
+            return false;
+        }
+    }
+
+    const boxRow = Math.floor(row / 3) * 3;
+    const boxCol = Math.floor(col / 3) * 3;
+    for (let currentRow = boxRow; currentRow < boxRow + 3; currentRow += 1) {
+        for (let currentCol = boxCol; currentCol < boxCol + 3; currentCol += 1) {
+            if ((currentRow !== row || currentCol !== col)
+                && targetBoard[currentRow][currentCol] === number) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+function solveSudoku(targetBoard) {
+    const empty = findEmptyCell(targetBoard);
+    if (!empty) {
+        return true;
+    }
+    const [row, col] = empty;
+    for (const number of shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9])) {
+        if (isValidMove(targetBoard, row, col, number)) {
+            targetBoard[row][col] = number;
+            if (solveSudoku(targetBoard)) {
+                return true;
+            }
+            targetBoard[row][col] = 0;
+        }
+    }
+    return false;
+}
+
+function countSolutions(targetBoard, limit = 2) {
+    const empty = findEmptyCell(targetBoard);
+    if (!empty) {
+        return 1;
+    }
+    const [row, col] = empty;
+    let total = 0;
+    for (let number = 1; number <= 9; number += 1) {
+        if (isValidMove(targetBoard, row, col, number)) {
+            targetBoard[row][col] = number;
+            total += countSolutions(targetBoard, limit - total);
+            targetBoard[row][col] = 0;
+            if (total >= limit) {
+                return total;
+            }
+        }
+    }
+    return total;
+}
+
+function generateSolution() {
+    const generated = Array.from({ length: 9 }, () => Array(9).fill(0));
+    solveSudoku(generated);
+    return generated;
+}
+
+function generatePuzzle(difficulty) {
+    const generatedSolution = generateSolution();
+    const generatedPuzzle = generatedSolution.map((row) => [...row]);
+    const cells = shuffled(
+        Array.from({ length: 81 }, (_, index) => [Math.floor(index / 9), index % 9])
+    );
+    let clues = 81;
+
+    for (const [row, col] of cells) {
+        if (clues <= difficulties[difficulty]) {
+            break;
+        }
+        const oldNumber = generatedPuzzle[row][col];
+        generatedPuzzle[row][col] = 0;
+        const testBoard = generatedPuzzle.map((currentRow) => [...currentRow]);
+        if (countSolutions(testBoard) !== 1) {
+            generatedPuzzle[row][col] = oldNumber;
+        } else {
+            clues -= 1;
+        }
+    }
+    return [generatedPuzzle, generatedSolution];
+}
+
+function showDifficultyPanel() {
+    startCard.hidden = true;
+    difficultyPanel.hidden = false;
+    newGameButton.setAttribute("aria-expanded", "true");
+    difficultyButtons[0].focus();
+}
+
+function hideDifficultyPanel() {
+    difficultyPanel.hidden = true;
+    startCard.hidden = false;
+    newGameButton.setAttribute("aria-expanded", "false");
+    newGameButton.focus();
+}
+
+newGameButton.addEventListener("click", showDifficultyPanel);
+closeDifficultyButton.addEventListener("click", hideDifficultyPanel);
+
+difficultyButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        selectedDifficulty = button.dataset.difficulty;
+        startGame();
+    });
+});
+
+function updateGameStatus() {
+    if (!selectedDifficulty) {
+        return;
+    }
+    const language = document.documentElement.lang;
+    const difficulty = window.youdokuI18n.translate(selectedDifficulty, language);
+    gameStatus.textContent = window.youdokuI18n
+        .translate("selected", language)
+        .replace("{difficulty}", difficulty);
+}
+
+window.addEventListener("youdoku-language-change", () => {
+    updateGameStatus();
+    renderHistory();
+});
+
+function translate(key) {
+    return window.youdokuI18n.translate(key, document.documentElement.lang);
+}
+
+function formatTime(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    const time = [minutes, secs].map((value) => String(value).padStart(2, "0")).join(":");
+    return hours > 0 ? `${String(hours).padStart(2, "0")}:${time}` : time;
+}
+
+function getElapsedSeconds() {
+    if (!timerStartedAt) {
+        return elapsedSeconds;
+    }
+    return elapsedSeconds + Math.floor((Date.now() - timerStartedAt) / 1000);
+}
+
+function updateTimer() {
+    gameTimer.textContent = formatTime(getElapsedSeconds());
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+    timerStartedAt = Date.now();
+    updateTimer();
+    timerInterval = setInterval(updateTimer, 1000);
+}
+
+function stopTimer() {
+    elapsedSeconds = getElapsedSeconds();
+    timerStartedAt = 0;
+    clearInterval(timerInterval);
+    timerInterval = null;
+    updateTimer();
+}
+
+function readLocalJson(key, fallback) {
+    try {
+        return JSON.parse(localStorage.getItem(key)) || fallback;
+    } catch (error) {
+        if (error instanceof SyntaxError) {
+            return fallback;
+        }
+        throw error;
+    }
+}
+
+function saveCurrentGame() {
+    if (gameFinished || !selectedDifficulty) {
+        return;
+    }
+    elapsedSeconds = getElapsedSeconds();
+    timerStartedAt = Date.now();
+    localStorage.setItem(SAVED_GAME_KEY, JSON.stringify({
+        difficulty: selectedDifficulty,
+        puzzle,
+        solution,
+        board,
+        fixedCells: [...fixedCells],
+        actionHistory,
+        elapsedSeconds,
+        mistakes
+    }));
+}
+
+function getSavedGame() {
+    const savedGame = readLocalJson(SAVED_GAME_KEY, null);
+    if (!savedGame || !Array.isArray(savedGame.board)
+        || !Array.isArray(savedGame.solution)
+        || !Array.isArray(savedGame.puzzle)
+        || !difficulties[savedGame.difficulty]) {
+        localStorage.removeItem(SAVED_GAME_KEY);
+        return null;
+    }
+    return savedGame;
+}
+
+function updateContinueButton() {
+    continueButton.hidden = !getSavedGame();
+}
+
+function loadHistory() {
+    const history = readLocalJson(HISTORY_KEY, []);
+    return Array.isArray(history) ? history : [];
+}
+
+function renderHistory() {
+    const history = loadHistory();
+    historyList.replaceChildren();
+    historyEmpty.hidden = history.length > 0;
+
+    history.forEach((entry) => {
+        const item = document.createElement("article");
+        const difficulty = document.createElement("strong");
+        const details = document.createElement("span");
+        const time = document.createElement("span");
+        item.className = "history-item";
+        difficulty.textContent = window.youdokuI18n.translate(
+            entry.difficulty,
+            document.documentElement.lang
+        );
+        details.textContent = `${translate("historyMistakes")}: ${entry.mistakes}`;
+        time.className = "history-time";
+        time.textContent = formatTime(entry.elapsedSeconds);
+        item.append(difficulty, details, time);
+        historyList.append(item);
+    });
+}
+
+function completeGame() {
+    if (gameFinished) {
+        return;
+    }
+    gameFinished = true;
+    stopTimer();
+    const history = loadHistory();
+    history.unshift({
+        difficulty: selectedDifficulty,
+        elapsedSeconds,
+        mistakes,
+        completedAt: new Date().toISOString()
+    });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 20)));
+    localStorage.removeItem(SAVED_GAME_KEY);
+    updateContinueButton();
+}
+
+function showHistory() {
+    renderHistory();
+    startCard.hidden = true;
+    historyPanel.hidden = false;
+    closeHistoryButton.focus();
+}
+
+function hideHistory() {
+    historyPanel.hidden = true;
+    startCard.hidden = false;
+    historyButton.focus();
+}
+
+function restoreSavedGame(savedGame) {
+    selectedDifficulty = savedGame.difficulty;
+    puzzle = savedGame.puzzle.map((row) => [...row]);
+    solution = savedGame.solution.map((row) => [...row]);
+    board = savedGame.board.map((row) => [...row]);
+    fixedCells = new Set(savedGame.fixedCells || []);
+    actionHistory = Array.isArray(savedGame.actionHistory)
+        ? savedGame.actionHistory
+        : [];
+    elapsedSeconds = Number(savedGame.elapsedSeconds) || 0;
+    mistakes = Number(savedGame.mistakes) || 0;
+    gameFinished = false;
+    selectedCell = null;
+
+    startCard.hidden = true;
+    difficultyPanel.hidden = true;
+    historyPanel.hidden = true;
+    gamePanel.hidden = false;
+    gameDifficulty.textContent = window.youdokuI18n.translate(
+        selectedDifficulty,
+        document.documentElement.lang
+    );
+    renderBoard();
+    updateUndoButton();
+    startTimer();
+    gameBoard.querySelector(".grid-cell:not(.fixed)")?.focus();
+}
+
+function startGame() {
+    difficultyPanel.hidden = true;
+    startCard.hidden = true;
+    gamePanel.hidden = false;
+    gamePlayStatus.textContent = translate("generating");
+    gameDifficulty.textContent = window.youdokuI18n.translate(
+        selectedDifficulty,
+        document.documentElement.lang
+    );
+
+    [puzzle, solution] = generatePuzzle(selectedDifficulty);
+    board = puzzle.map((row) => [...row]);
+    fixedCells = new Set();
+    selectedCell = null;
+    actionHistory = [];
+    elapsedSeconds = 0;
+    mistakes = 0;
+    gameFinished = false;
+    puzzle.forEach((row, rowIndex) => {
+        row.forEach((value, colIndex) => {
+            if (value !== 0) {
+                fixedCells.add(`${rowIndex}-${colIndex}`);
+            }
+        });
+    });
+    renderBoard();
+    updateUndoButton();
+    startTimer();
+    saveCurrentGame();
+    gamePlayStatus.textContent = "";
+    gameBoard.querySelector(".grid-cell:not(.fixed)")?.focus();
+}
+
+function renderBoard() {
+    gameBoard.replaceChildren();
+    gameBoard.setAttribute("aria-label", translate("boardLabel"));
+    numberPads.forEach((pad) => pad.setAttribute("aria-label", translate("numberPadLabel")));
+    gameTimer.setAttribute("aria-label", translate("timerLabel"));
+
+    board.forEach((row, rowIndex) => {
+        row.forEach((value, colIndex) => {
+            const cell = document.createElement("button");
+            const key = `${rowIndex}-${colIndex}`;
+            cell.type = "button";
+            cell.className = "grid-cell";
+            cell.dataset.row = rowIndex;
+            cell.dataset.col = colIndex;
+            cell.textContent = value || "";
+            cell.setAttribute("role", "gridcell");
+            cell.setAttribute(
+                "aria-label",
+                translate("cellLabel")
+                    .replace("{row}", rowIndex + 1)
+                    .replace("{col}", colIndex + 1)
+            );
+            if (fixedCells.has(key)) {
+                cell.classList.add("fixed");
+                cell.disabled = true;
+            }
+            cell.addEventListener("click", () => selectCell(cell));
+            gameBoard.append(cell);
+        });
+    });
+    updateHighlights();
+}
+
+function selectCell(cell) {
+    if (cell.classList.contains("fixed")) {
+        return;
+    }
+    selectedCell = cell;
+    updateHighlights();
+}
+
+function updateHighlights() {
+    const cells = [...gameBoard.querySelectorAll(".grid-cell")];
+    cells.forEach((cell) => cell.classList.remove("selected", "match", "conflict"));
+    if (!selectedCell) {
+        return;
+    }
+    const selectedValue = selectedCell.textContent;
+    selectedCell.classList.add("selected");
+    if (selectedValue && localStorage.getItem("youdoku-highlight") !== "false") {
+        cells.forEach((cell) => {
+            if (cell !== selectedCell && cell.textContent === selectedValue) {
+                cell.classList.add("match");
+            }
+        });
+    }
+}
+
+function highlightConflict(row, col) {
+    gameBoard.querySelectorAll(".grid-cell").forEach((cell) => {
+        if (Number(cell.dataset.row) === row || Number(cell.dataset.col) === col) {
+            cell.classList.add("conflict");
+        }
+    });
+}
+
+function setNumber(number) {
+    if (!selectedCell) {
+        gamePlayStatus.textContent = translate("selectCell");
+        return;
+    }
+    const row = Number(selectedCell.dataset.row);
+    const col = Number(selectedCell.dataset.col);
+    saveAction();
+    board[row][col] = number;
+    selectedCell.textContent = number || "";
+
+    if (number !== 0 && !isValidMove(board, row, col, number)) {
+        mistakes += 1;
+        gamePlayStatus.textContent = "";
+        updateHighlights();
+        highlightConflict(row, col);
+    } else {
+        gamePlayStatus.textContent = "";
+        updateHighlights();
+    }
+
+    if (isSolved()) {
+        gamePlayStatus.textContent = translate("completed");
+        completeGame();
+    } else {
+        saveCurrentGame();
+    }
+    updateUndoButton();
+}
+
+function saveAction() {
+    actionHistory.push({
+        board: board.map((row) => [...row]),
+        fixedCells: [...fixedCells],
+        mistakes,
+        selectedCell: selectedCell
+            ? `${selectedCell.dataset.row}-${selectedCell.dataset.col}`
+            : null
+    });
+}
+
+function updateUndoButton() {
+    undoButton.disabled = actionHistory.length === 0;
+}
+
+function undoLastAction() {
+    const previousAction = actionHistory.pop();
+    if (!previousAction) {
+        return;
+    }
+    board = previousAction.board.map((row) => [...row]);
+    fixedCells = new Set(previousAction.fixedCells);
+    mistakes = previousAction.mistakes;
+    selectedCell = null;
+    renderBoard();
+    if (previousAction.selectedCell) {
+        const [row, col] = previousAction.selectedCell.split("-");
+        selectedCell = gameBoard.querySelector(
+            `.grid-cell[data-row="${row}"][data-col="${col}"]`
+        );
+        updateHighlights();
+    }
+    gamePlayStatus.textContent = translate("undone");
+    updateUndoButton();
+    saveCurrentGame();
+}
+
+function isSolved() {
+    for (let row = 0; row < 9; row += 1) {
+        for (let col = 0; col < 9; col += 1) {
+            const number = board[row][col];
+            if (number === 0 || !isValidMove(board, row, col, number)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+numberPads.forEach((pad) => {
+    pad.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-number]");
+        if (button) {
+            setNumber(Number(button.dataset.number));
+        }
+    });
+});
+
+hintButton.addEventListener("click", () => {
+    if (!selectedCell) {
+        gamePlayStatus.textContent = translate("selectCell");
+        return;
+    }
+    const row = Number(selectedCell.dataset.row);
+    const col = Number(selectedCell.dataset.col);
+    saveAction();
+    const number = solution[row][col];
+    board[row][col] = number;
+    selectedCell.textContent = number;
+    selectedCell.classList.add("fixed", "hinted");
+    selectedCell.disabled = true;
+    fixedCells.add(`${row}-${col}`);
+    selectedCell = null;
+    updateHighlights();
+    gamePlayStatus.textContent = translate("hintUsed");
+    if (isSolved()) {
+        gamePlayStatus.textContent = translate("completed");
+        completeGame();
+    } else {
+        saveCurrentGame();
+    }
+    updateUndoButton();
+});
+
+undoButton.addEventListener("click", undoLastAction);
+
+continueButton.addEventListener("click", () => {
+    const savedGame = getSavedGame();
+    if (savedGame) {
+        restoreSavedGame(savedGame);
+    }
+});
+
+historyButton.addEventListener("click", showHistory);
+closeHistoryButton.addEventListener("click", hideHistory);
+
+document.addEventListener("keydown", (event) => {
+    if (gamePanel.hidden || !selectedCell) {
+        return;
+    }
+    if (/^[1-9]$/.test(event.key)) {
+        event.preventDefault();
+        setNumber(Number(event.key));
+    } else if (event.key === "Backspace" || event.key === "Delete") {
+        event.preventDefault();
+        setNumber(0);
+    }
+});
+
+restartButton.addEventListener("click", startGame);
+
+backToMenuButton.addEventListener("click", () => {
+    stopTimer();
+    saveCurrentGame();
+    gamePanel.hidden = true;
+    startCard.hidden = false;
+    updateContinueButton();
+    newGameButton.focus();
+});
+
+window.addEventListener("beforeunload", () => {
+    if (!gamePanel.hidden) {
+        saveCurrentGame();
+    }
+});
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !gamePanel.hidden) {
+        saveCurrentGame();
+    }
+});
+
+updateContinueButton();
+renderHistory();
