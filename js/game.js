@@ -20,6 +20,7 @@ const backToMenuButton = document.querySelector("#back-to-menu-button");
 const hintButton = document.querySelector("#hint-button");
 const undoButton = document.querySelector("#undo-button");
 const restartButton = document.querySelector("#restart-button");
+const menuButton = document.querySelector("#menu-button");
 let selectedDifficulty = null;
 let puzzle = [];
 let solution = [];
@@ -603,16 +604,18 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-restartButton.addEventListener("click", startGame);
-
-backToMenuButton.addEventListener("click", () => {
+function goToMenu() {
     stopTimer();
     saveCurrentGame();
     gamePanel.hidden = true;
     startCard.hidden = false;
     updateContinueButton();
     newGameButton.focus();
-});
+}
+
+restartButton.addEventListener("click", startGame);
+menuButton.addEventListener("click", goToMenu);
+backToMenuButton.addEventListener("click", goToMenu);
 
 window.addEventListener("beforeunload", () => {
     if (!gamePanel.hidden) {

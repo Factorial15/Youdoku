@@ -102,6 +102,7 @@ const translations = {
         undo: "Zurück",
         undone: "Letzte Aktion rückgängig gemacht.",
         restart: "Neu starten",
+        menu: "Menü",
         generating: "Spiel wird erstellt…",
         selectCell: "Wähle ein leeres Feld.",
         completed: "Sudoku vollständig gelöst!",
@@ -192,6 +193,7 @@ const translations = {
         undo: "Undo",
         undone: "Last action undone.",
         restart: "Restart",
+        menu: "Menu",
         generating: "Creating game…",
         selectCell: "Select an empty cell.",
         completed: "Sudoku completed!",
@@ -365,7 +367,7 @@ function loadSettings() {
     soundSetting.checked = localStorage.getItem("youdoku-sound") === "true";
     highlightSetting.checked = localStorage.getItem("youdoku-highlight") !== "false";
     const language = localStorage.getItem("youdoku-language") || "de";
-    const textSize = localStorage.getItem("youdoku-text-size") || "normal";
+    const textSize = localStorage.getItem("youdoku-text-size") || "extra-large";
     const colorMode = localStorage.getItem("youdoku-color-mode") || "white";
     const background = localStorage.getItem("youdoku-background") || "none";
     const customBackground = localStorage.getItem("youdoku-background-custom") || "";

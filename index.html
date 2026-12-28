@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-text-size="normal" data-color-mode="white" data-background-overlay="20">
+<html lang="de" data-text-size="extra-large" data-color-mode="white" data-background-overlay="20">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -97,27 +97,26 @@
             </div>
 
             <div class="game-workspace">
-                <div class="number-pad" id="number-pad-left" aria-label="Zahlen auswählen">
+                <div class="game-board" id="game-board" role="grid" aria-label="Sudoku-Spielbrett"></div>
+
+                <div class="number-pad" id="number-pad" aria-label="Zahlen auswählen">
                     <button type="button" data-number="1">1</button>
                     <button type="button" data-number="2">2</button>
                     <button type="button" data-number="3">3</button>
                     <button type="button" data-number="4">4</button>
                     <button type="button" data-number="5">5</button>
+                    <button type="button" data-number="6">6</button>
+                    <button type="button" data-number="7">7</button>
+                    <button type="button" data-number="8">8</button>
+                    <button type="button" data-number="9">9</button>
+                    <button type="button" data-number="0" data-i18n="erase">Löschen</button>
                 </div>
 
-                <div class="game-board" id="game-board" role="grid" aria-label="Sudoku-Spielbrett"></div>
-
                 <div class="game-controls">
-                    <div class="number-pad" id="number-pad-right" aria-label="Zahlen auswählen">
-                        <button type="button" data-number="6">6</button>
-                        <button type="button" data-number="7">7</button>
-                        <button type="button" data-number="8">8</button>
-                        <button type="button" data-number="9">9</button>
-                        <button type="button" data-number="0" data-i18n="erase">Löschen</button>
-                    </div>
                     <button class="secondary-button control-button" id="hint-button" type="button" data-i18n="hint">Hinweis</button>
                     <button class="secondary-button control-button" id="undo-button" type="button" data-i18n="undo" disabled>Zurück</button>
                     <button class="secondary-button control-button" id="restart-button" type="button" data-i18n="restart">Neu starten</button>
+                    <button class="secondary-button control-button" id="menu-button" type="button" data-i18n="menu">Menü</button>
                 </div>
             </div>
 
