@@ -160,6 +160,19 @@
 
         </section>
 
+        <dialog class="completion-dialog" id="completion-dialog" aria-labelledby="completion-title">
+            <div class="confetti" id="confetti" aria-hidden="true"></div>
+            <div class="completion-content">
+                <p class="eyebrow" data-i18n="completedEyebrow">Sudoku abgeschlossen</p>
+                <h2 id="completion-title" data-i18n="completed">Sudoku vollständig gelöst!</h2>
+                <p class="completion-time"><span data-i18n="playtime">Spielzeit</span>: <strong id="completion-time">00:00</strong></p>
+                <div class="completion-actions">
+                    <button class="primary-button" id="another-round-button" type="button" data-i18n="anotherRound">Noch eine Runde</button>
+                    <button class="secondary-button" id="completion-menu-button" type="button" data-i18n="menu">Menü</button>
+                </div>
+            </div>
+        </dialog>
+
         <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
             <form method="dialog">
                 <div class="panel-header">

@@ -19,6 +19,11 @@ const gameBoard = document.querySelector("#game-board");
 const gameDifficulty = document.querySelector("#game-difficulty");
 const gameTimer = document.querySelector("#game-timer");
 const gamePlayStatus = document.querySelector("#game-play-status");
+const completionDialog = document.querySelector("#completion-dialog");
+const completionTime = document.querySelector("#completion-time");
+const confetti = document.querySelector("#confetti");
+const anotherRoundButton = document.querySelector("#another-round-button");
+const completionMenuButton = document.querySelector("#completion-menu-button");
 const numberPads = document.querySelectorAll(".number-pad");
 const backToMenuButton = document.querySelector("#back-to-menu-button");
 const hintButton = document.querySelector("#hint-button");
@@ -426,6 +431,23 @@ function completeGame() {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 20)));
     localStorage.removeItem(SAVED_GAME_KEY);
     updateContinueButton();
+    completionTime.textContent = formatTime(elapsedSeconds);
+    createConfetti();
+    if (!completionDialog.open) {
+        completionDialog.showModal();
+    }
+}
+
+function createConfetti() {
+    confetti.replaceChildren();
+    for (let index = 0; index < 70; index += 1) {
+        const piece = document.createElement("span");
+        piece.style.setProperty("--x", `${Math.random() * 100}%`);
+        piece.style.setProperty("--delay", `${Math.random() * 1.2}s`);
+        piece.style.setProperty("--drift", `${-80 + Math.random() * 160}px`);
+        piece.style.setProperty("--color", ["#67a9df", "#f4c95d", "#ef8d99", "#74c69d", "#9b8ed8"][index % 5]);
+        confetti.append(piece);
+    }
 }
 
 function showHistory() {
@@ -551,6 +573,8 @@ function renderBoard() {
             if (fixedCells.has(key)) {
                 cell.classList.add("fixed");
                 cell.disabled = true;
+            } else if (value !== 0) {
+                cell.classList.add("entered");
             }
             cell.addEventListener("click", () => selectCell(cell));
             gameBoard.append(cell);
@@ -571,6 +595,7 @@ function updateHighlights() {
     const cells = [...gameBoard.querySelectorAll(".grid-cell")];
     cells.forEach((cell) => cell.classList.remove("selected", "match", "conflict"));
     if (!selectedCell) {
+        highlightConflicts();
         return;
     }
     const selectedValue = selectedCell.textContent;
@@ -582,13 +607,50 @@ function updateHighlights() {
             }
         });
     }
+    highlightConflicts();
 }
 
-function highlightConflict(row, col) {
-    gameBoard.querySelectorAll(".grid-cell").forEach((cell) => {
-        if (Number(cell.dataset.row) === row || Number(cell.dataset.col) === col) {
-            cell.classList.add("conflict");
+function highlightConflicts() {
+    const conflictingKeys = new Set();
+
+    for (let row = 0; row < 9; row += 1) {
+        for (let col = 0; col < 9; col += 1) {
+            const number = board[row][col];
+            if (number === 0) {
+                continue;
+            }
+            for (let otherCol = 0; otherCol < 9; otherCol += 1) {
+                if (otherCol !== col && board[row][otherCol] === number) {
+                    conflictingKeys.add(`${row}-${col}`);
+                    conflictingKeys.add(`${row}-${otherCol}`);
+                }
+            }
+            for (let otherRow = 0; otherRow < 9; otherRow += 1) {
+                if (otherRow !== row && board[otherRow][col] === number) {
+                    conflictingKeys.add(`${row}-${col}`);
+                    conflictingKeys.add(`${otherRow}-${col}`);
+                }
+            }
+
+            const boxRow = Math.floor(row / 3) * 3;
+            const boxCol = Math.floor(col / 3) * 3;
+            for (let boxCurrentRow = boxRow; boxCurrentRow < boxRow + 3; boxCurrentRow += 1) {
+                for (let boxCurrentCol = boxCol; boxCurrentCol < boxCol + 3; boxCurrentCol += 1) {
+                    if ((boxCurrentRow !== row || boxCurrentCol !== col)
+                        && board[boxCurrentRow][boxCurrentCol] === number) {
+                        conflictingKeys.add(`${row}-${col}`);
+                        conflictingKeys.add(`${boxCurrentRow}-${boxCurrentCol}`);
+                    }
+                }
+            }
         }
+    }
+
+    conflictingKeys.forEach((key) => {
+        const [row, col] = key.split("-");
+        gameBoard.querySelector(
+            `.grid-cell[data-row="${row}"][data-col="${col}"]`
+        )?.classList.add("conflict");
     });
 }
 
@@ -602,6 +664,11 @@ function setNumber(number) {
     saveAction();
     board[row][col] = number;
     selectedCell.textContent = number || "";
+    if (number === 0) {
+        selectedCell.classList.remove("entered");
+    } else {
+        selectedCell.classList.add("entered");
+    }
 
     if (number !== 0 && !attemptedCells.has(`${row}-${col}`)) {
         attemptedCells.add(`${row}-${col}`);
@@ -618,7 +685,6 @@ function setNumber(number) {
         recordLifetimeMetric("mistakes");
         gamePlayStatus.textContent = "";
         updateHighlights();
-        highlightConflict(row, col);
     } else {
         gamePlayStatus.textContent = "";
         updateHighlights();
@@ -722,6 +788,17 @@ hintButton.addEventListener("click", () => {
 });
 
 undoButton.addEventListener("click", undoLastAction);
+anotherRoundButton.addEventListener("click", () => {
+    completionDialog.close();
+    gamePanel.hidden = true;
+    difficultyPanel.hidden = false;
+    startCard.hidden = true;
+    difficultyButtons[0].focus();
+});
+completionMenuButton.addEventListener("click", () => {
+    completionDialog.close();
+    goToMenu();
+});
 
 historyTabButton.addEventListener("click", () => showHistoryTab("history"));
 statisticsTabButton.addEventListener("click", () => showHistoryTab("statistics"));
