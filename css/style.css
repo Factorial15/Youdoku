@@ -464,10 +464,33 @@ h2 {
 }
 
 .history-panel {
-    width: min(100%, 520px);
+    width: min(100%, 680px);
     padding: 32px;
     max-height: calc(100svh - 24px);
     overflow-y: auto;
+}
+
+.history-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.history-tab-button {
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid #d5ded9;
+    border-radius: 10px;
+    color: #60736b;
+    background: #fff;
+    font-weight: 700;
+}
+
+.history-tab-button[aria-selected="true"] {
+    border-color: #96b9a8;
+    color: #263d34;
+    background: #edf2ef;
 }
 
 .history-list {
@@ -542,6 +565,43 @@ h2 {
     border: 0;
     max-height: calc(100svh - 24px);
     overflow-y: auto;
+}
+
+.statistics-section + .statistics-section {
+    margin-top: 26px;
+}
+
+.statistics-section h3 {
+    margin: 0 0 10px;
+    color: #263d34;
+    font-size: 1rem;
+}
+
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px;
+    border: 1px solid #d5ded9;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.stat-card span {
+    color: #60736b;
+    font-size: 0.78rem;
+}
+
+.stat-card strong {
+    color: #263d34;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
 }
 
 .settings-dialog::backdrop {
@@ -677,6 +737,11 @@ html[data-color-mode="dark"] .setting-select-row select {
     color: #edf4f1;
 }
 
+html[data-color-mode="dark"] .statistics-section h3,
+html[data-color-mode="dark"] .stat-card strong {
+    color: #edf4f1;
+}
+
 html[data-color-mode="dark"] .subtitle,
 html[data-color-mode="dark"] .eyebrow,
 html[data-color-mode="dark"] .status,
@@ -690,6 +755,7 @@ html[data-color-mode="dark"] .setting-row small {
 html[data-color-mode="dark"] .brand-mark,
 html[data-color-mode="dark"] .secondary-button,
 html[data-color-mode="dark"] .icon-button,
+html[data-color-mode="dark"] .history-tab-button,
 html[data-color-mode="dark"] .difficulty-list button,
 html[data-color-mode="dark"] .grid-cell,
 html[data-color-mode="dark"] .setting-select-row select {
@@ -698,8 +764,14 @@ html[data-color-mode="dark"] .setting-select-row select {
 }
 
 html[data-color-mode="dark"] .secondary-button,
-html[data-color-mode="dark"] .icon-button {
+html[data-color-mode="dark"] .icon-button,
+html[data-color-mode="dark"] .history-tab-button {
     color: #edf4f1;
+}
+
+html[data-color-mode="dark"] .history-tab-button[aria-selected="true"] {
+    border-color: #96b9a8;
+    background: #2b3832;
 }
 
 html[data-color-mode="dark"] .setting-row {
@@ -725,6 +797,15 @@ html[data-color-mode="dark"] .settings-dialog::backdrop {
     background: rgba(5, 8, 6, 0.72);
 }
 
+html[data-color-mode="dark"] .stat-card {
+    border-color: #4b5b54;
+    background: #222c27;
+}
+
+html[data-color-mode="dark"] .stat-card span {
+    color: #b4c3bd;
+}
+
 html[data-color-mode="ambient-blue"] .start-card,
 html[data-color-mode="ambient-blue"] .difficulty-panel,
 html[data-color-mode="ambient-blue"] .history-panel,
@@ -745,6 +826,7 @@ html[data-color-mode="ambient-blue"] .primary-button:hover {
 
 html[data-color-mode="ambient-blue"] .secondary-button,
 html[data-color-mode="ambient-blue"] .icon-button,
+html[data-color-mode="ambient-blue"] .history-tab-button,
 html[data-color-mode="ambient-blue"] .difficulty-list button,
 html[data-color-mode="ambient-blue"] .history-item,
 html[data-color-mode="ambient-blue"] .grid-cell,
@@ -758,8 +840,18 @@ html[data-color-mode="ambient-blue"] .brand-mark {
     background: #edf6fa;
 }
 
+html[data-color-mode="ambient-blue"] .stat-card {
+    border-color: #bfd3df;
+    background: #fff;
+}
+
 html[data-color-mode="ambient-blue"] .history-item {
     border-color: #bfd3df;
+}
+
+html[data-color-mode="ambient-blue"] .history-tab-button[aria-selected="true"] {
+    border-color: #96b9a8;
+    background: #edf6fa;
 }
 
 html[data-color-mode="dark"] .grid-cell {
@@ -958,6 +1050,14 @@ html[data-color-mode="ambient-blue"] .game-timer {
         line-height: 18px;
         margin: 8px 0 4px;
         font-size: 0.82rem;
+    }
+
+    .statistics-grid {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 12px;
     }
 }
 

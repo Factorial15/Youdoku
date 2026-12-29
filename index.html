@@ -48,8 +48,44 @@
                 </div>
                 <button class="icon-button" id="close-history-button" type="button" aria-label="Spielverlauf schließen" data-i18n-aria-label="closeHistory">×</button>
             </div>
-            <div class="history-list" id="history-list"></div>
-            <p class="history-empty" id="history-empty" data-i18n="historyEmpty">Noch keine abgeschlossenen Spiele.</p>
+            <div class="history-tabs" role="tablist" aria-label="Spielverlauf">
+                <button class="history-tab-button" id="history-tab-button" type="button" role="tab" aria-selected="true" aria-controls="history-tab-panel" data-i18n="history">Spielverlauf</button>
+                <button class="history-tab-button" id="statistics-tab-button" type="button" role="tab" aria-selected="false" aria-controls="statistics-tab-panel" data-i18n="statistics">Statistik</button>
+            </div>
+
+            <div id="history-tab-panel" role="tabpanel" aria-labelledby="history-tab-button">
+                <div class="history-list" id="history-list"></div>
+                <p class="history-empty" id="history-empty" data-i18n="historyEmpty">Noch keine abgeschlossenen Spiele.</p>
+            </div>
+
+            <div id="statistics-tab-panel" role="tabpanel" aria-labelledby="statistics-tab-button" hidden>
+                <section class="statistics-section" aria-labelledby="current-game-title">
+                    <h3 id="current-game-title" data-i18n="currentGame">Aktuelles Spiel</h3>
+                    <div class="statistics-grid">
+                        <article class="stat-card"><span data-i18n="playtime">Spielzeit</span><strong id="current-playtime">00:00</strong></article>
+                        <article class="stat-card"><span data-i18n="correctFirstGuesses">Richtige Erstversuche</span><strong id="current-first-guesses">0</strong></article>
+                        <article class="stat-card"><span data-i18n="firstGuessAccuracy">Erstversuch-Quote</span><strong id="current-first-guess-accuracy">0%</strong></article>
+                        <article class="stat-card"><span data-i18n="mistakes">Fehler</span><strong id="current-mistakes">0</strong></article>
+                        <article class="stat-card"><span data-i18n="undoCount">Rückgängig</span><strong id="current-undos">0</strong></article>
+                        <article class="stat-card"><span data-i18n="hintsUsed">Hinweise</span><strong id="current-hints">0</strong></article>
+                        <article class="stat-card"><span data-i18n="cellsFilled">Gefüllte Felder</span><strong id="current-cells-filled">0</strong></article>
+                        <article class="stat-card"><span data-i18n="gameStatus">Spielstatus</span><strong id="current-status">Kein Spiel</strong></article>
+                    </div>
+                </section>
+
+                <section class="statistics-section" aria-labelledby="all-time-title">
+                    <h3 id="all-time-title" data-i18n="allTime">Gesamt</h3>
+                    <div class="statistics-grid">
+                        <article class="stat-card"><span data-i18n="playtime">Spielzeit</span><strong id="lifetime-playtime">00:00</strong></article>
+                        <article class="stat-card"><span data-i18n="completedGames">Abgeschlossene Spiele</span><strong id="lifetime-completed">0</strong></article>
+                        <article class="stat-card"><span data-i18n="correctFirstGuesses">Richtige Erstversuche</span><strong id="lifetime-first-guesses">0</strong></article>
+                        <article class="stat-card"><span data-i18n="firstGuessAccuracy">Erstversuch-Quote</span><strong id="lifetime-first-guess-accuracy">0%</strong></article>
+                        <article class="stat-card"><span data-i18n="mistakes">Fehler</span><strong id="lifetime-mistakes">0</strong></article>
+                        <article class="stat-card"><span data-i18n="undoCount">Rückgängig</span><strong id="lifetime-undos">0</strong></article>
+                        <article class="stat-card"><span data-i18n="hintsUsed">Hinweise</span><strong id="lifetime-hints">0</strong></article>
+                    </div>
+                </section>
+            </div>
         </section>
 
         <section class="difficulty-panel" id="difficulty-panel" aria-labelledby="difficulty-title" hidden>
@@ -121,6 +157,7 @@
             </div>
 
             <p class="game-status" id="game-play-status" role="status" aria-live="polite"></p>
+
         </section>
 
         <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">

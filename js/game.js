@@ -10,6 +10,10 @@ const historyPanel = document.querySelector("#history-panel");
 const historyList = document.querySelector("#history-list");
 const historyEmpty = document.querySelector("#history-empty");
 const closeHistoryButton = document.querySelector("#close-history-button");
+const historyTabButton = document.querySelector("#history-tab-button");
+const statisticsTabButton = document.querySelector("#statistics-tab-button");
+const historyTabPanel = document.querySelector("#history-tab-panel");
+const statisticsTabPanel = document.querySelector("#statistics-tab-panel");
 const gamePanel = document.querySelector("#game-panel");
 const gameBoard = document.querySelector("#game-board");
 const gameDifficulty = document.querySelector("#game-difficulty");
@@ -33,9 +37,17 @@ let timerStartedAt = 0;
 let timerInterval = null;
 let mistakes = 0;
 let gameFinished = false;
+let correctFirstGuesses = 0;
+let firstGuessAttempts = 0;
+let hintsUsed = 0;
+let undoCount = 0;
+let attemptedCells = new Set();
+let accountedCurrentPlaytimeSeconds = 0;
 
 const SAVED_GAME_KEY = "youdoku-saved-game";
 const HISTORY_KEY = "youdoku-history";
+const STATISTICS_KEY = "youdoku-statistics";
+let lifetimeStats = loadLifetimeStats();
 
 const difficulties = {
     easy: 40,
@@ -51,7 +63,49 @@ function shuffled(values) {
         const swapIndex = Math.floor(Math.random() * (index + 1));
         [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
     }
+
     return result;
+}
+
+function getAccuracy(correct, attempts) {
+    return attempts > 0 ? Math.round((correct / attempts) * 100) : 0;
+}
+
+function renderStatistics() {
+    const currentElapsedSeconds = getElapsedSeconds();
+    const currentCellsFilled = board.flat().filter((value) => value !== 0).length;
+    const lifetimePlaytime = lifetimeStats.playtime
+        + currentElapsedSeconds
+        - accountedCurrentPlaytimeSeconds;
+
+    document.querySelector("#current-playtime").textContent = formatTime(currentElapsedSeconds);
+    document.querySelector("#current-first-guesses").textContent = correctFirstGuesses;
+    document.querySelector("#current-first-guess-accuracy").textContent =
+        `${getAccuracy(correctFirstGuesses, firstGuessAttempts)}%`;
+    document.querySelector("#current-mistakes").textContent = mistakes;
+    document.querySelector("#current-undos").textContent = undoCount;
+    document.querySelector("#current-hints").textContent = hintsUsed;
+    document.querySelector("#current-cells-filled").textContent = currentCellsFilled;
+    document.querySelector("#current-status").textContent = translate(
+        !selectedDifficulty
+            ? "noCurrentGame"
+            : gameFinished
+                ? "completedStatus"
+                : "inProgress"
+    );
+
+    document.querySelector("#lifetime-playtime").textContent = formatTime(lifetimePlaytime);
+    document.querySelector("#lifetime-completed").textContent = lifetimeStats.completed;
+    document.querySelector("#lifetime-first-guesses").textContent =
+        lifetimeStats.correctFirstGuesses;
+    document.querySelector("#lifetime-first-guess-accuracy").textContent =
+        `${getAccuracy(
+            lifetimeStats.correctFirstGuesses,
+            lifetimeStats.firstGuessAttempts
+        )}%`;
+    document.querySelector("#lifetime-mistakes").textContent = lifetimeStats.mistakes;
+    document.querySelector("#lifetime-undos").textContent = lifetimeStats.undo;
+    document.querySelector("#lifetime-hints").textContent = lifetimeStats.hints;
 }
 
 function findEmptyCell(targetBoard) {
@@ -194,6 +248,9 @@ function updateGameStatus() {
 window.addEventListener("youdoku-language-change", () => {
     updateGameStatus();
     renderHistory();
+    if (!historyPanel.hidden && !statisticsTabPanel.hidden) {
+        renderStatistics();
+    }
 });
 
 function translate(key) {
@@ -226,8 +283,19 @@ function startTimer() {
     timerInterval = setInterval(updateTimer, 1000);
 }
 
+function accountCurrentPlaytime(currentElapsedSeconds) {
+    const newPlaytime = currentElapsedSeconds - accountedCurrentPlaytimeSeconds;
+    if (newPlaytime > 0) {
+        lifetimeStats.playtime += newPlaytime;
+        accountedCurrentPlaytimeSeconds = currentElapsedSeconds;
+        saveLifetimeStats();
+    }
+}
+
 function stopTimer() {
-    elapsedSeconds = getElapsedSeconds();
+    const currentElapsedSeconds = getElapsedSeconds();
+    accountCurrentPlaytime(currentElapsedSeconds);
+    elapsedSeconds = currentElapsedSeconds;
     timerStartedAt = 0;
     clearInterval(timerInterval);
     timerInterval = null;
@@ -245,11 +313,40 @@ function readLocalJson(key, fallback) {
     }
 }
 
+function loadLifetimeStats() {
+    const savedStats = readLocalJson(STATISTICS_KEY, {});
+    const defaults = {
+        playtime: 0,
+        correctFirstGuesses: 0,
+        firstGuessAttempts: 0,
+        mistakes: 0,
+        undo: 0,
+        hints: 0,
+        completed: 0
+    };
+    return Object.fromEntries(
+        Object.entries(defaults).map(([key, fallback]) => [
+            key,
+            Number(savedStats[key]) >= 0 ? Number(savedStats[key]) : fallback
+        ])
+    );
+}
+
+function saveLifetimeStats() {
+    localStorage.setItem(STATISTICS_KEY, JSON.stringify(lifetimeStats));
+}
+
+function recordLifetimeMetric(metric, amount = 1) {
+    lifetimeStats[metric] += amount;
+    saveLifetimeStats();
+}
+
 function saveCurrentGame() {
     if (gameFinished || !selectedDifficulty) {
         return;
     }
     elapsedSeconds = getElapsedSeconds();
+    accountCurrentPlaytime(elapsedSeconds);
     timerStartedAt = Date.now();
     localStorage.setItem(SAVED_GAME_KEY, JSON.stringify({
         difficulty: selectedDifficulty,
@@ -259,7 +356,12 @@ function saveCurrentGame() {
         fixedCells: [...fixedCells],
         actionHistory,
         elapsedSeconds,
-        mistakes
+        mistakes,
+        correctFirstGuesses,
+        firstGuessAttempts,
+        hintsUsed,
+        undoCount,
+        attemptedCells: [...attemptedCells]
     }));
 }
 
@@ -320,6 +422,7 @@ function completeGame() {
         mistakes,
         completedAt: new Date().toISOString()
     });
+    recordLifetimeMetric("completed");
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 20)));
     localStorage.removeItem(SAVED_GAME_KEY);
     updateContinueButton();
@@ -327,9 +430,21 @@ function completeGame() {
 
 function showHistory() {
     renderHistory();
+    showHistoryTab("history");
     startCard.hidden = true;
     historyPanel.hidden = false;
     closeHistoryButton.focus();
+}
+
+function showHistoryTab(tab) {
+    const showHistoryContent = tab === "history";
+    historyTabPanel.hidden = !showHistoryContent;
+    statisticsTabPanel.hidden = showHistoryContent;
+    historyTabButton.setAttribute("aria-selected", String(showHistoryContent));
+    statisticsTabButton.setAttribute("aria-selected", String(!showHistoryContent));
+    if (!showHistoryContent) {
+        renderStatistics();
+    }
 }
 
 function hideHistory() {
@@ -349,6 +464,12 @@ function restoreSavedGame(savedGame) {
         : [];
     elapsedSeconds = Number(savedGame.elapsedSeconds) || 0;
     mistakes = Number(savedGame.mistakes) || 0;
+    correctFirstGuesses = Number(savedGame.correctFirstGuesses) || 0;
+    firstGuessAttempts = Number(savedGame.firstGuessAttempts) || 0;
+    hintsUsed = Number(savedGame.hintsUsed) || 0;
+    undoCount = Number(savedGame.undoCount) || 0;
+    attemptedCells = new Set(savedGame.attemptedCells || []);
+    accountedCurrentPlaytimeSeconds = elapsedSeconds;
     gameFinished = false;
     selectedCell = null;
 
@@ -383,6 +504,12 @@ function startGame() {
     actionHistory = [];
     elapsedSeconds = 0;
     mistakes = 0;
+    correctFirstGuesses = 0;
+    firstGuessAttempts = 0;
+    hintsUsed = 0;
+    undoCount = 0;
+    attemptedCells = new Set();
+    accountedCurrentPlaytimeSeconds = 0;
     gameFinished = false;
     puzzle.forEach((row, rowIndex) => {
         row.forEach((value, colIndex) => {
@@ -476,8 +603,19 @@ function setNumber(number) {
     board[row][col] = number;
     selectedCell.textContent = number || "";
 
-    if (number !== 0 && !isValidMove(board, row, col, number)) {
+    if (number !== 0 && !attemptedCells.has(`${row}-${col}`)) {
+        attemptedCells.add(`${row}-${col}`);
+        firstGuessAttempts += 1;
+        recordLifetimeMetric("firstGuessAttempts");
+        if (number === solution[row][col]) {
+            correctFirstGuesses += 1;
+            recordLifetimeMetric("correctFirstGuesses");
+        }
+    }
+
+    if (number !== 0 && number !== solution[row][col]) {
         mistakes += 1;
+        recordLifetimeMetric("mistakes");
         gamePlayStatus.textContent = "";
         updateHighlights();
         highlightConflict(row, col);
@@ -518,6 +656,8 @@ function undoLastAction() {
     board = previousAction.board.map((row) => [...row]);
     fixedCells = new Set(previousAction.fixedCells);
     mistakes = previousAction.mistakes;
+    undoCount += 1;
+    recordLifetimeMetric("undo");
     selectedCell = null;
     renderBoard();
     if (previousAction.selectedCell) {
@@ -536,7 +676,7 @@ function isSolved() {
     for (let row = 0; row < 9; row += 1) {
         for (let col = 0; col < 9; col += 1) {
             const number = board[row][col];
-            if (number === 0 || !isValidMove(board, row, col, number)) {
+            if (number === 0 || number !== solution[row][col]) {
                 return false;
             }
         }
@@ -562,6 +702,8 @@ hintButton.addEventListener("click", () => {
     const col = Number(selectedCell.dataset.col);
     saveAction();
     const number = solution[row][col];
+    hintsUsed += 1;
+    recordLifetimeMetric("hints");
     board[row][col] = number;
     selectedCell.textContent = number;
     selectedCell.classList.add("fixed", "hinted");
@@ -580,6 +722,9 @@ hintButton.addEventListener("click", () => {
 });
 
 undoButton.addEventListener("click", undoLastAction);
+
+historyTabButton.addEventListener("click", () => showHistoryTab("history"));
+statisticsTabButton.addEventListener("click", () => showHistoryTab("statistics"));
 
 continueButton.addEventListener("click", () => {
     const savedGame = getSavedGame();
