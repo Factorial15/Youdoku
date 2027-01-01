@@ -265,7 +265,9 @@ function applyTextSize(textSize) {
 
 function applyNumberSize(numberSize) {
     const size = Math.min(140, Math.max(80, Number(numberSize) || 100));
-    document.documentElement.style.setProperty("--number-size-scale", String(size / 100));
+    const scale = size / 100;
+    document.documentElement.style.setProperty("--number-pad-font-size", `${1.6 * scale}rem`);
+    document.documentElement.style.setProperty("--number-pad-mobile-font-size", `${1.4 * scale}rem`);
     numberSizeSetting.value = String(size);
     numberSizeOutput.textContent = `${size}%`;
 }
