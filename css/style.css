@@ -377,6 +377,14 @@ h2 {
     background: #fbe7e5;
 }
 
+.grid-cell.entered.incorrect,
+.grid-cell.incorrect,
+.grid-cell.selected.incorrect {
+    color: #fff;
+    background: #e53935;
+    box-shadow: inset 0 0 0 2px #c62828;
+}
+
 .grid-cell.hinted {
     color: #315b72;
     background: #dceaf0;
@@ -625,6 +633,63 @@ h2 {
     font-variant-numeric: tabular-numeric;
 }
 
+.personal-best {
+    width: 100%;
+    margin: 0 0 20px;
+    padding: 14px;
+    border: 1px solid #dfe7e2;
+    border-radius: 14px;
+    background: #f7faf8;
+}
+
+.personal-best h3 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+}
+
+.personal-best-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.personal-best-list li {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    align-items: center;
+    min-height: 42px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #fff;
+    text-align: left;
+}
+
+.personal-best-list li > span:not(.personal-best-medal) {
+    color: #60736b;
+    font-size: 0.82rem;
+}
+
+.personal-best-list li strong {
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.personal-best-medal {
+    font-size: 1.35rem;
+}
+
+.personal-best-list .personal-best-empty {
+    display: block;
+    min-height: auto;
+    padding: 8px;
+    color: #60736b;
+    background: transparent;
+    text-align: center;
+    font-size: 0.82rem;
+}
+
 .completion-actions {
     display: grid;
     width: 100%;
@@ -727,6 +792,15 @@ h2 {
     width: 44px;
     height: 24px;
     accent-color: #263d34;
+}
+
+html[data-color-mode="ambient-blue"] .personal-best {
+    border-color: #bfd3df;
+    background: #eef6fb;
+}
+
+html[data-color-mode="ambient-blue"] .personal-best-list li {
+    background: #fff;
 }
 
 .setting-select-row select {
@@ -878,6 +952,20 @@ html[data-color-mode="dark"] .completion-dialog {
 html[data-color-mode="dark"] .completion-time,
 html[data-color-mode="dark"] .completion-time strong {
     color: #edf4f1;
+}
+
+html[data-color-mode="dark"] .personal-best {
+    border-color: #394640;
+    background: #1d2521;
+}
+
+html[data-color-mode="dark"] .personal-best-list li {
+    background: #28332e;
+}
+
+html[data-color-mode="dark"] .personal-best-list li > span:not(.personal-best-medal),
+html[data-color-mode="dark"] .personal-best-list .personal-best-empty {
+    color: #b4c3bd;
 }
 
 html[data-color-mode="dark"] h1,
@@ -1063,6 +1151,14 @@ html[data-color-mode="dark"] .grid-cell.conflict {
     background: #55312e;
 }
 
+html[data-color-mode="dark"] .grid-cell.entered.incorrect,
+html[data-color-mode="dark"] .grid-cell.incorrect,
+html[data-color-mode="dark"] .grid-cell.selected.incorrect {
+    color: #fff;
+    background: #e53935;
+    box-shadow: inset 0 0 0 2px #c62828;
+}
+
 html[data-color-mode="dark"] .grid-cell.hinted {
     color: #d4edf7;
     background: #32515f;
@@ -1119,6 +1215,14 @@ html[data-color-mode="ambient-blue"] .grid-cell.match {
 html[data-color-mode="ambient-blue"] .grid-cell.conflict {
     color: #9f2f2f;
     background: #fbe7e5;
+}
+
+html[data-color-mode="ambient-blue"] .grid-cell.entered.incorrect,
+html[data-color-mode="ambient-blue"] .grid-cell.incorrect,
+html[data-color-mode="ambient-blue"] .grid-cell.selected.incorrect {
+    color: #fff;
+    background: #e53935;
+    box-shadow: inset 0 0 0 2px #c62828;
 }
 
 html[data-color-mode="ambient-blue"] .grid-cell.hinted {

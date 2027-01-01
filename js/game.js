@@ -21,6 +21,7 @@ const gameTimer = document.querySelector("#game-timer");
 const gamePlayStatus = document.querySelector("#game-play-status");
 const completionDialog = document.querySelector("#completion-dialog");
 const completionTime = document.querySelector("#completion-time");
+const personalBestList = document.querySelector("#personal-best-list");
 const confetti = document.querySelector("#confetti");
 const anotherRoundButton = document.querySelector("#another-round-button");
 const completionMenuButton = document.querySelector("#completion-menu-button");
@@ -51,6 +52,7 @@ let accountedCurrentPlaytimeSeconds = 0;
 
 const SAVED_GAME_KEY = "youdoku-saved-game";
 const HISTORY_KEY = "youdoku-history";
+const PERSONAL_BEST_KEY = "youdoku-personal-best";
 const STATISTICS_KEY = "youdoku-statistics";
 let lifetimeStats = loadLifetimeStats();
 
@@ -253,6 +255,9 @@ function updateGameStatus() {
 window.addEventListener("youdoku-language-change", () => {
     updateGameStatus();
     renderHistory();
+    if (personalBestList) {
+        renderPersonalBests();
+    }
     if (!historyPanel.hidden && !statisticsTabPanel.hidden) {
         renderStatistics();
     }
@@ -391,6 +396,42 @@ function loadHistory() {
     return Array.isArray(history) ? history : [];
 }
 
+function loadPersonalBests() {
+    const entries = readLocalJson(PERSONAL_BEST_KEY, []);
+    return Array.isArray(entries) ? entries : [];
+}
+
+function renderPersonalBests() {
+    const entries = loadPersonalBests();
+    personalBestList.replaceChildren();
+
+    if (entries.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "personal-best-empty";
+        empty.textContent = translate("noHintRuns");
+        personalBestList.append(empty);
+        return;
+    }
+
+    entries.forEach((entry, index) => {
+        const item = document.createElement("li");
+        const medal = document.createElement("span");
+        const time = document.createElement("strong");
+        const difficulty = document.createElement("span");
+
+        medal.className = `personal-best-medal medal-${index + 1}`;
+        medal.textContent = ["🥇", "🥈", "🥉"][index];
+        medal.setAttribute("aria-hidden", "true");
+        time.textContent = formatTime(entry.elapsedSeconds);
+        difficulty.textContent = window.youdokuI18n.translate(
+            entry.difficulty,
+            document.documentElement.lang
+        );
+        item.append(medal, difficulty, time);
+        personalBestList.append(item);
+    });
+}
+
 function renderHistory() {
     const history = loadHistory();
     historyList.replaceChildren();
@@ -425,13 +466,25 @@ function completeGame() {
         difficulty: selectedDifficulty,
         elapsedSeconds,
         mistakes,
+        hints: hintsUsed,
         completedAt: new Date().toISOString()
     });
+    if (hintsUsed === 0) {
+        const personalBests = loadPersonalBests();
+        personalBests.push({
+            difficulty: selectedDifficulty,
+            elapsedSeconds,
+            completedAt: new Date().toISOString()
+        });
+        personalBests.sort((left, right) => left.elapsedSeconds - right.elapsedSeconds);
+        localStorage.setItem(PERSONAL_BEST_KEY, JSON.stringify(personalBests.slice(0, 3)));
+    }
     recordLifetimeMetric("completed");
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 20)));
     localStorage.removeItem(SAVED_GAME_KEY);
     updateContinueButton();
     completionTime.textContent = formatTime(elapsedSeconds);
+    renderPersonalBests();
     createConfetti();
     if (!completionDialog.open) {
         completionDialog.showModal();
@@ -664,6 +717,7 @@ function setNumber(number) {
     saveAction();
     board[row][col] = number;
     selectedCell.textContent = number || "";
+    selectedCell.classList.remove("incorrect");
     if (number === 0) {
         selectedCell.classList.remove("entered");
     } else {
@@ -683,6 +737,7 @@ function setNumber(number) {
     if (number !== 0 && number !== solution[row][col]) {
         mistakes += 1;
         recordLifetimeMetric("mistakes");
+        selectedCell.classList.add("incorrect");
         gamePlayStatus.textContent = "";
         updateHighlights();
     } else {
