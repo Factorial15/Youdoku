@@ -379,7 +379,8 @@ h2 {
 
 .grid-cell.entered.incorrect,
 .grid-cell.incorrect,
-.grid-cell.selected.incorrect {
+.grid-cell.selected.incorrect,
+.grid-cell.conflict {
     color: #000;
     background: #ff0000;
     box-shadow: none;
@@ -1154,7 +1155,8 @@ html[data-color-mode="dark"] .grid-cell.conflict {
 
 html[data-color-mode="dark"] .grid-cell.entered.incorrect,
 html[data-color-mode="dark"] .grid-cell.incorrect,
-html[data-color-mode="dark"] .grid-cell.selected.incorrect {
+html[data-color-mode="dark"] .grid-cell.selected.incorrect,
+html[data-color-mode="dark"] .grid-cell.conflict {
     color: #000;
     background: #ff0000;
     box-shadow: none;
@@ -1221,7 +1223,8 @@ html[data-color-mode="ambient-blue"] .grid-cell.conflict {
 
 html[data-color-mode="ambient-blue"] .grid-cell.entered.incorrect,
 html[data-color-mode="ambient-blue"] .grid-cell.incorrect,
-html[data-color-mode="ambient-blue"] .grid-cell.selected.incorrect {
+html[data-color-mode="ambient-blue"] .grid-cell.selected.incorrect,
+html[data-color-mode="ambient-blue"] .grid-cell.conflict {
     color: #000;
     background: #ff0000;
     box-shadow: none;
