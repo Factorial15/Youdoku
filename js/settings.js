@@ -4,6 +4,8 @@ const soundSetting = document.querySelector("#sound-setting");
 const highlightSetting = document.querySelector("#highlight-setting");
 const languageSetting = document.querySelector("#language-setting");
 const textSizeSetting = document.querySelector("#text-size-setting");
+const numberSizeSetting = document.querySelector("#number-size-setting");
+const numberSizeOutput = document.querySelector("#number-size-output");
 const colorModeSetting = document.querySelector("#color-mode-setting");
 const backgroundSetting = document.querySelector("#background-setting");
 const backgroundUpload = document.querySelector("#background-upload");
@@ -79,6 +81,8 @@ const translations = {
         textNormal: "Normal",
         textLarge: "Groß",
         textExtraLarge: "Sehr groß",
+        numberSize: "Zahlengröße",
+        numberSizeDescription: "Passe die Zahlen außerhalb des Sudoku-Bretts an",
         colorMode: "Farbschema",
         colorModeDescription: "Wähle ein angenehmes Erscheinungsbild",
         white: "Weiß",
@@ -189,6 +193,8 @@ const translations = {
         textNormal: "Normal",
         textLarge: "Large",
         textExtraLarge: "Extra large",
+        numberSize: "Number size",
+        numberSizeDescription: "Adjust numbers outside the Sudoku board",
         colorMode: "Color mode",
         colorModeDescription: "Choose a comfortable appearance",
         white: "White",
@@ -255,6 +261,13 @@ function translatePage(language) {
 
 function applyTextSize(textSize) {
     document.documentElement.dataset.textSize = textSize;
+}
+
+function applyNumberSize(numberSize) {
+    const size = Math.min(140, Math.max(80, Number(numberSize) || 100));
+    document.documentElement.style.setProperty("--number-size-scale", String(size / 100));
+    numberSizeSetting.value = String(size);
+    numberSizeOutput.textContent = `${size}%`;
 }
 
 function applyColorMode(colorMode) {
@@ -406,6 +419,7 @@ function loadSettings() {
     highlightSetting.checked = localStorage.getItem("youdoku-highlight") !== "false";
     const language = localStorage.getItem("youdoku-language") || "de";
     const textSize = localStorage.getItem("youdoku-text-size") || "extra-large";
+    const numberSize = localStorage.getItem("youdoku-number-size") || "100";
     const colorMode = localStorage.getItem("youdoku-color-mode") || "white";
     const background = localStorage.getItem("youdoku-background") || "none";
     const customBackground = localStorage.getItem("youdoku-background-custom") || "";
@@ -415,6 +429,7 @@ function loadSettings() {
     textSizeSetting.value = textSize;
     setLanguage(language);
     applyTextSize(textSize);
+    applyNumberSize(numberSize);
     applyColorMode(colorMode);
     applyBackground(background, customBackground);
     applyBackgroundFit(backgroundFit);
@@ -441,6 +456,11 @@ languageSetting.addEventListener("change", () => {
 textSizeSetting.addEventListener("change", () => {
     applyTextSize(textSizeSetting.value);
     localStorage.setItem("youdoku-text-size", textSizeSetting.value);
+});
+
+numberSizeSetting.addEventListener("input", () => {
+    applyNumberSize(numberSizeSetting.value);
+    localStorage.setItem("youdoku-number-size", numberSizeSetting.value);
 });
 
 colorModeSetting.addEventListener("change", () => {
